@@ -30,7 +30,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Edit these two lines, or POST {\"listing\": \"steinmann-106\"} to the webhook.\nconst repo = '/mnt/llm/listing-heroes';\nconst listing = ($json.body && $json.body.listing) || $json.listing || 'steinmann-106';\nreturn [{ json: { repo, listing } }];"
+        "jsCode": "// Edit these two lines, or POST {\"listing\": \"steinmann-106\"} to the webhook.\nconst repo = '/mnt/llm/listing-heroes';\nconst listing = ($json.body && $json.body.listing) || $json.listing || 'steinmann-106';\n// Security: listing is interpolated into shell commands and file paths downstream; allow ids only.\nif (typeof listing !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(listing)) throw new Error('invalid listing id');\nreturn [{ json: { repo, listing } }];"
       },
       "name": "Config",
       "type": "n8n-nodes-base.code",

@@ -139,6 +139,8 @@ SUB_NOTE = ("## listing-heroes: ComfyUI job\nCalled by the GPU pipeline. Items a
 CONFIG_JS = ("// Edit these two lines, or POST {\"listing\": \"steinmann-106\"} to the webhook.\n"
              f"const repo = '{REPO}';\n"
              "const listing = ($json.body && $json.body.listing) || $json.listing || '" + DEFAULT_LISTING + "';\n"
+             "// Security: listing is interpolated into shell commands and file paths downstream; allow ids only.\n"
+             "if (typeof listing !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(listing)) throw new Error('invalid listing id');\n"
              "return [{ json: { repo, listing } }];")
 main_nodes = [
     node("Run manually", "n8n-nodes-base.manualTrigger", 1, {}, [0, 200]),
